@@ -1,6 +1,6 @@
 package ${addParamPackageName};
 
-import kunlun.core.annotation.FieldMeta;
+import kunlun.data.definition.annotation.FieldMeta;
 #if($useLombok)
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -36,7 +36,7 @@ public class ${addParamClassName} implements Serializable {
     @NotNull(message = "$!{column.comment}不能为空")
 #end
 #end
-    @FieldMeta(description = "$!{column.comment}")
+    @FieldMeta(displayName = "$!{column.comment}")
     private ${column.javaType} ${column.fieldName};
 #end
 #if(!$useLombok)

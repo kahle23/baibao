@@ -1,7 +1,7 @@
 package ${editParamPackageName};
 
 import baibao.common.dto.base.BaseEditParam;
-import kunlun.core.annotation.FieldMeta;
+import kunlun.data.definition.annotation.FieldMeta;
 #if($useLombok)
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -39,7 +39,7 @@ public class ${editParamClassName} extends BaseEditParam implements Serializable
     @NotNull(message = "$!{column.comment}不能为空")
 #end
 #end
-    @FieldMeta(description = "$!{column.comment}")
+    @FieldMeta(displayName = "$!{column.comment}")
     private ${column.javaType} ${column.fieldName};
 #end
 #if(!$useLombok)

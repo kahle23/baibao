@@ -5,8 +5,8 @@
 
 package kunlun.util.function.difference;
 
-import kunlun.core.annotation.FieldMeta;
 import kunlun.core.function.BiFunction;
+import kunlun.data.definition.annotation.FieldMeta;
 import kunlun.exception.ExceptionUtil;
 import kunlun.reflect.ReflectUtil;
 import kunlun.util.ArrayUtil;
