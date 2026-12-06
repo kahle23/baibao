@@ -25,6 +25,7 @@ import kunlun.data.bean.BeanUtil;
 import kunlun.data.currency.CurrencyUtil;
 import kunlun.data.currency.model.CurrencyRow;
 import kunlun.data.search.SearchUtil;
+import kunlun.data.search.model.QueryCondition;
 import kunlun.data.search.model.SortField;
 import kunlun.db.jdbc.mybatisplus.base.ServiceImpl;
 import kunlun.util.Assert;
@@ -65,7 +66,6 @@ public abstract class BaseServiceImpl<M extends MPJBaseMapper<T>, T, A, E, Q ext
         extends ServiceImpl<M, T> implements BaseService<T, A, E, Q, R> {
     private static final Logger log = LoggerFactory.getLogger(BaseServiceImpl.class);
     private static final String FIELD_ID = "id";
-
     // region ======== 内置方法 ========
 
     @SuppressWarnings("unchecked")
@@ -597,8 +597,11 @@ public abstract class BaseServiceImpl<M extends MPJBaseMapper<T>, T, A, E, Q ext
         // 参数校验，默认值处理
         query = prepareQuery(query);
         validateToThrow(query);
+        // 构建查询条件（含前端的查询条件，与列表查询同口径，保证 total 一致）
+        MPJLambdaWrapper<T> queryWrapper = buildQueryWrapper(query);
+        applyConditions(queryWrapper, getEntityClass(), query.getConditions(), Nil.g());
         // 查询
-        return count(buildQueryWrapper(query));
+        return count(queryWrapper);
     }
 
     @Override
@@ -615,6 +618,9 @@ public abstract class BaseServiceImpl<M extends MPJBaseMapper<T>, T, A, E, Q ext
         // 构建查询条件（必须先于分页：条件构建若抛异常，
         // 分页插件的 ThreadLocal 会残留并污染该线程后续的查询）
         MPJLambdaWrapper<T> queryWrapper = buildQueryWrapper(query);
+        // 应用前端的查询条件（未传条件时无操作；字段未命中白名单时跳过该项并告警；
+        // 与 buildQueryWrapper 手写条件是 AND 叠加关系）
+        applyConditions(queryWrapper, getEntityClass(), query.getConditions(), Nil.g());
         // 应用前端的自定义排序（未传排序参数时无操作；字段未命中白名单时跳过该项并告警）
         applySort(queryWrapper, getEntityClass(), query.getSortFields(), Nil.g());
         // 分页
@@ -660,6 +666,8 @@ public abstract class BaseServiceImpl<M extends MPJBaseMapper<T>, T, A, E, Q ext
         isTrue(pageSize <= maxPageSize, "分页大小不能超过%s！", maxPageSize);
         // 查询（滚动条件是本方法的核心语义，恒定生效，不受 paged 开关影响）
         MPJLambdaWrapper<T> queryWrapper = buildQueryWrapper(query);
+        // 应用前端的查询条件（与 queryPage 同口径，未传条件时无操作）
+        applyConditions(queryWrapper, getEntityClass(), query.getConditions(), Nil.g());
         if (query.getScrollByAsc()) {
             // 正序
             queryWrapper.gt(isNotBlank(scrollId), idField, scrollId)
@@ -760,6 +768,42 @@ public abstract class BaseServiceImpl<M extends MPJBaseMapper<T>, T, A, E, Q ext
     protected boolean applySort(MPJLambdaWrapper<T> wrapper, Class<?> entityClass, List<SortField> sortFields,
                                 Map<String, Object> options) {
         return SearchUtil.applySort(wrapper, entityClass, sortFields, options);
+    }
+
+    /**
+     * 应用前端的查询条件：默认经 {@link SearchUtil} 门面按查询目标类型路由到
+     * {@code MyBatisPlusFieldQuerier} 按条件列表逐项追加
+     * （AND 连接，与 {@code buildQueryWrapper} 手写条件叠加，与 applySort 同口径）.
+     * <p>主表与跨表（联表属性唯一命中时自动输出 别名.列名）条件零配置；虚拟/计算列
+     * （CASE WHEN、算式、子查询，库里不存在这一列的）与跨表重名消歧，覆写本方法在 options 为空时
+     * 补充"字段名 → 列名/列表达式"映射（经约定 key
+     * {@code MyBatisPlusColumnResolver.OPTION_COLUMN_MAPPING} 传入），例如：
+     * <pre>{@code
+     * private static final Map<String, String> COND_EXPR_MAP = new HashMap<>();
+     * // 虚拟列：算出来的列（库里不存在这一列）
+     * COND_EXPR_MAP.put("unpaidAmount", "(total_amount - paid_amount)");
+     * // 跨表重名消歧：明确用主表
+     * COND_EXPR_MAP.put("name", "t.name");
+     *
+     * // 覆写 applyConditions（签名同父类，示意代码省略方法体花括号）：
+     * protected boolean applyConditions(MPJLambdaWrapper<PaymentRecord> wrapper, Class<?> entityClass,
+     *         List<QueryCondition> conditions, Map<String, Object> options) ...
+     *     if (CollUtil.isEmpty(options))
+     *         options = Dict.of(MyBatisPlusColumnResolver.OPTION_COLUMN_MAPPING, COND_EXPR_MAP);
+     *     return super.applyConditions(wrapper, entityClass, conditions, options);
+     * }</pre>
+     * <p>列名只出自命名映射或实体白名单（防注入），值经参数绑定传递；值缺失（null/空白/空集合）
+     * 的项自动跳过，未知字段与未知匹配类型跳过并告警，不影响其余条件.
+     *
+     * @param wrapper 查询条件（追加目标）
+     * @param entityClass 实体类型
+     * @param conditions 条件参数（可为空，为空时无操作）
+     * @param options 通用扩展选项（命名选项包，可为 null）
+     * @return 有任意一项条件实际生效返回 true
+     */
+    protected boolean applyConditions(MPJLambdaWrapper<T> wrapper, Class<?> entityClass,
+                                      List<QueryCondition> conditions, Map<String, Object> options) {
+        return SearchUtil.applyConditions(wrapper, entityClass, conditions, options);
     }
 
     /**
