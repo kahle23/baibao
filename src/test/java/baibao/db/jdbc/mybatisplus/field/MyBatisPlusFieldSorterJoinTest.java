@@ -1,7 +1,7 @@
 package baibao.db.jdbc.mybatisplus.field;
 
 import baibao.db.jdbc.mybatisplus.field.MyBatisPlusFieldSorter;
-import kunlun.data.sort.SortField;
+import kunlun.data.search.model.SortField;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -141,7 +141,7 @@ public class MyBatisPlusFieldSorterJoinTest {
         }
         // kunlun 的 Dict 即 Map，可直接作选项包（envelope）
         Dict dictOptions = new Dict();
-        dictOptions.put(MyBatisPlusFieldSorter.OPTION_COLUMN_MAPPING, Collections.singletonMap("payerName", "t.dict_payer"));
+        dictOptions.put(MyBatisPlusColumnResolver.OPTION_COLUMN_MAPPING, Collections.singletonMap("payerName", "t.dict_payer"));
         wrapper = joinWrapper();
         assertTrue(sorter.applySort(wrapper, MainEntity.class,
                 Collections.singletonList(SortField.of("payerName", "asc")), dictOptions));
@@ -169,11 +169,11 @@ public class MyBatisPlusFieldSorterJoinTest {
 
 
     /**
-     * 按约定 key（{@link MyBatisPlusFieldSorter#OPTION_COLUMN_MAPPING}）包装自定义列映射.
+     * 按约定 key（{@link MyBatisPlusColumnResolver#OPTION_COLUMN_MAPPING}）包装自定义列映射.
      */
     private static Map<String, Object> columnMappingOptions(Map<String, String> mapping) {
         Map<String, Object> options = new HashMap<>();
-        options.put(MyBatisPlusFieldSorter.OPTION_COLUMN_MAPPING, mapping);
+        options.put(MyBatisPlusColumnResolver.OPTION_COLUMN_MAPPING, mapping);
 
         return options;
     }

@@ -10,7 +10,7 @@ import cn.hutool.core.collection.CollUtil;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import kunlun.common.Page;
 import kunlun.data.currency.model.CurrencyColumn;
-import kunlun.data.sort.SortField;
+import kunlun.data.search.model.SortField;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -46,7 +46,7 @@ public abstract class BaseQuery extends Page.Query implements Serializable {
     /**
      * 自定义排序字段列表（存储无关，顺序即排序优先级；为空时使用业务的默认排序）.
      * <p>示例：[{"field":"createTime","order":"desc"},{"field":"id","order":"asc"}]；
-     * 字段名默认为实体属性名（驼峰），由排序器（{@code kunlun.data.sort.Sorter}）解析。
+     * 字段名默认为实体属性名（驼峰），由排序器（{@code kunlun.data.search.Sorter}）解析。
      */
     private List<SortField> sortFields;
 

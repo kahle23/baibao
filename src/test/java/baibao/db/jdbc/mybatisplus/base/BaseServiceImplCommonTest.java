@@ -4,8 +4,8 @@ import baibao.common.dto.DragSortDTO;
 import baibao.common.dto.base.BaseEditParam;
 import baibao.common.dto.base.BaseQuery;
 import baibao.data.paging.support.PageHelperResultProcessor;
-import kunlun.data.sort.SortField;
-import baibao.db.jdbc.mybatisplus.field.MyBatisPlusFieldSorter;
+import kunlun.data.search.model.SortField;
+import baibao.db.jdbc.mybatisplus.field.MyBatisPlusColumnResolver;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
@@ -495,7 +495,7 @@ public class BaseServiceImplCommonTest {
                 List<SortField> sortFields, Map<String, Object> options) {
             // 模拟业务覆写：options 为空时补充自定义列映射（原 getSortColumnMapping 的职责）
             if ((options == null || options.isEmpty()) && sortColumnMapping != null && !sortColumnMapping.isEmpty()) {
-                options = Collections.singletonMap(MyBatisPlusFieldSorter.OPTION_COLUMN_MAPPING, sortColumnMapping);
+                options = Collections.singletonMap(MyBatisPlusColumnResolver.OPTION_COLUMN_MAPPING, sortColumnMapping);
             }
             return super.applySort(wrapper, entityClass, sortFields, options);
         }

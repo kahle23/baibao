@@ -24,8 +24,8 @@ import kunlun.data.Dict;
 import kunlun.data.bean.BeanUtil;
 import kunlun.data.currency.CurrencyUtil;
 import kunlun.data.currency.model.CurrencyRow;
-import kunlun.data.sort.SortField;
-import kunlun.data.sort.SortUtil;
+import kunlun.data.search.SearchUtil;
+import kunlun.data.search.model.SortField;
 import kunlun.db.jdbc.mybatisplus.base.ServiceImpl;
 import kunlun.util.Assert;
 import kunlun.util.PageUtil;
@@ -732,10 +732,10 @@ public abstract class BaseServiceImpl<M extends MPJBaseMapper<T>, T, A, E, Q ext
     protected abstract MPJLambdaWrapper<T> buildQueryWrapper(Q query);
 
     /**
-     * 应用自定义排序：默认经 {@link SortUtil} 门面按排序目标类型路由执行（与门面同形，便于覆写）.
+     * 应用自定义排序：默认经 {@link SearchUtil} 门面按排序目标类型路由执行（与门面同形，便于覆写）.
      * <p>主表与跨表（联表属性唯一命中时自动输出 别名.列名）排序零配置；虚拟/计算排序键
      * （CASE WHEN、算式、子查询，库里不存在这一列的）与跨表重名消歧，覆写本方法在 options 为空时
-     * 补充"字段名 → 列名/列表达式"映射（经约定 key {@code MyBatisPlusSorter.OPTION_COLUMN_MAPPING} 传入），例如：
+     * 补充"字段名 → 列名/列表达式"映射（经约定 key {@code MyBatisPlusColumnResolver.OPTION_COLUMN_MAPPING} 传入），例如：
      * <pre>{@code
      * private static final Map<String, String> SORT_EXPR_MAP = new HashMap<>();
      * // 虚拟排序键：算出来的列（库里不存在这一列）
@@ -747,7 +747,7 @@ public abstract class BaseServiceImpl<M extends MPJBaseMapper<T>, T, A, E, Q ext
      * protected boolean applySort(MPJLambdaWrapper<PaymentRecord> wrapper, Class<?> entityClass,
      *         List<SortField> sortFields, Map<String, Object> options) ...
      *     if (CollUtil.isEmpty(options))
-     *         options = Dict.of(MyBatisPlusSorter.OPTION_COLUMN_MAPPING, SORT_EXPR_MAP);
+     *         options = Dict.of(MyBatisPlusColumnResolver.OPTION_COLUMN_MAPPING, SORT_EXPR_MAP);
      *     return super.applySort(wrapper, entityClass, sortFields, options);
      * }</pre>
      *
@@ -759,7 +759,7 @@ public abstract class BaseServiceImpl<M extends MPJBaseMapper<T>, T, A, E, Q ext
      */
     protected boolean applySort(MPJLambdaWrapper<T> wrapper, Class<?> entityClass, List<SortField> sortFields,
                                 Map<String, Object> options) {
-        return SortUtil.applySort(wrapper, entityClass, sortFields, options);
+        return SearchUtil.applySort(wrapper, entityClass, sortFields, options);
     }
 
     /**

@@ -1,7 +1,7 @@
 package baibao.db.jdbc.mybatisplus.field;
 
 import baibao.db.jdbc.mybatisplus.field.MyBatisPlusFieldSorter;
-import kunlun.data.sort.SortField;
+import kunlun.data.search.model.SortField;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -182,7 +182,7 @@ public class MyBatisPlusFieldSorterTest {
         assertEquals("create_time DESC,id ASC", queryWrapperOrderBySegment(wrapper));
         // 命名选项映射同样生效（虚拟键/自定义列）
         Map<String, Object> options = new HashMap<>();
-        options.put(MyBatisPlusFieldSorter.OPTION_COLUMN_MAPPING,
+        options.put(MyBatisPlusColumnResolver.OPTION_COLUMN_MAPPING,
                 Collections.singletonMap("unpaidAmount", "(total_amount - paid_amount)"));
         wrapper = new QueryWrapper<>();
         applied = sorter.applySort(wrapper, SortEntity.class,
